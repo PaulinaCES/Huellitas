@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url'
 import { db, now, run, stringifyJson } from './db.js'
 import { hashPassword } from './auth.js'
 
@@ -576,12 +577,20 @@ function seed(): void {
   console.log('  Cuentas: admin@huellitas.mx, ana@correo.com, contacto@vetcare.mx, contacto@refugiohuellitas.mx')
 }
 
-try {
-  db.exec('BEGIN')
-  seed()
-  db.exec('COMMIT')
-} catch (error) {
-  db.exec('ROLLBACK')
-  console.error(error)
-  process.exitCode = 1
+export function seedDatabase(): void {
+  try {
+    db.exec('BEGIN')
+    seed()
+    db.exec('COMMIT')
+  } catch (error) {
+    db.exec('ROLLBACK')
+    console.error(error)
+    process.exitCode = 1
+  }
+}
+
+// Solo siembra cuando se ejecuta directamente ("npm run seed").
+// Si el módulo se importa (arranque del API), no hace nada por sí solo.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  seedDatabase()
 }

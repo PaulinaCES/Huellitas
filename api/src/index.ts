@@ -6,7 +6,9 @@ import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadAuth } from './auth.js'
+import { one } from './db.js'
 import { HttpError } from './http.js'
+import { seedDatabase } from './seed.js'
 import { adminRouter } from './routes/admin.js'
 import { adoptionsRouter } from './routes/adoptions.js'
 import { authRouter } from './routes/auth.js'
@@ -28,6 +30,14 @@ app.use(cors({
 app.use(express.json({ limit: '4mb' }))
 app.use(cookieParser())
 app.use(loadAuth)
+
+// En planes sin disco persistente (p. ej. el plan gratuito de Render) la base se crea
+// vacía en cada arranque. Sembramos datos de ejemplo solo si aún no hay usuarios, para
+// que la demo sea usable sin ejecutar el seed a mano.
+const existingUsers = one<{ count: number }>('SELECT COUNT(*) AS count FROM users')
+if (!existingUsers || existingUsers.count === 0) {
+  seedDatabase()
+}
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'huellitas-api' }))
 app.use('/api/auth', authRouter)

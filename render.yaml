@@ -1,11 +1,12 @@
-# Blueprint de Render: crea el servicio web y el disco persistente en un solo clic.
+# Blueprint de Render: crea el servicio web en un solo clic.
 # Uso: en Render -> "New" -> "Blueprint" -> conecta este repositorio.
 services:
   - type: web
     name: huellitas
     runtime: docker
-    # Un disco persistente requiere un plan de pago (starter o superior).
-    plan: starter
+    # Plan gratuito: no requiere tarjeta, pero los datos NO se conservan entre
+    # reinicios/despliegues (el sistema de archivos es efímero). Ideal para probar.
+    plan: free
     # La salud se comprueba contra el endpoint de la API.
     healthCheckPath: /api/health
     envVars:
@@ -15,8 +16,14 @@ services:
       - key: NODE_ENV
         value: production
       # No definas PORT (Render lo inyecta) ni COOKIE_SECURE (en HTTPS la cookie va Secure sola).
-    disk:
-      name: huellitas-data
-      # Debe coincidir EXACTAMENTE con la ruta que usa la API (api/data).
-      mountPath: /app/api/data
-      sizeGB: 1
+
+    # -----------------------------------------------------------------------------
+    # PARA PERSISTENCIA DE DATOS (SQLite) hay que usar un plan de pago.
+    # Cuando quieras datos que sobrevivan a los reinicios, cambia arriba
+    # "plan: free" por "plan: starter" y descomenta el bloque siguiente.
+    # -----------------------------------------------------------------------------
+    # disk:
+    #   name: huellitas-data
+    #   # Debe coincidir EXACTAMENTE con la ruta que usa la API (api/data).
+    #   mountPath: /app/api/data
+    #   sizeGB: 1
