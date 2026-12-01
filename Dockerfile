@@ -10,12 +10,15 @@ RUN npm run build
 
 # ---- Etapa 2: imagen final: API Express que además sirve la web compilada ----
 FROM node:24-slim AS runtime
-ENV NODE_ENV=production
 WORKDIR /app/api
 COPY api/package.json api/package-lock.json ./
 RUN npm ci
 COPY api/ ./
 COPY --from=web-build /app/web/dist /app/web/dist
+
+# NODE_ENV se define DESPUÉS de "npm ci" a propósito: con NODE_ENV=production npm
+# omitiría las devDependencies, y "tsx" (que usa "npm start") es una de ellas.
+ENV NODE_ENV=production
 
 # La base SQLite se crea en runtime aquí: monta un volumen persistente en /app/api/data
 VOLUME /app/api/data
