@@ -1,0 +1,20 @@
+# Levanta Huellitas (web + API en un único servicio) con persistencia de la base de datos.
+# Uso:  cp .env.example .env  &&  docker compose up --build
+services:
+  huellitas:
+    build: .
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en tu archivo .env (copia .env.example)}
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      # Permite iniciar sesión por HTTP en local. En el PaaS (HTTPS) NO lo definas.
+      COOKIE_SECURE: "false"
+    volumes:
+      - huellitas-data:/app/api/data
+    restart: unless-stopped
+
+volumes:
+  huellitas-data:

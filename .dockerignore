@@ -1,0 +1,10 @@
+**/node_modules
+web/dist
+api/data
+.git
+.gitignore
+.gitattributes
+**/.env
+**/.env.*
+*.log
+*.md

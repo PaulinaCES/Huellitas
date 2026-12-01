@@ -1,0 +1,8 @@
+node_modules/
+dist/
+api/data/*.db
+api/data/*.db-*
+web/.vite/
+.env
+.env.local
+*.log

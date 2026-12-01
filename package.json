@@ -1,0 +1,16 @@
+{
+  "name": "huellitas",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Plataforma de bienestar y protección animal en México",
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm --prefix api run dev\" \"npm --prefix web run dev\"",
+    "dev:api": "npm --prefix api run dev",
+    "dev:web": "npm --prefix web run dev",
+    "build": "npm --prefix api run typecheck && npm --prefix web run build",
+    "seed": "npm --prefix api run seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
